@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b18">
+  <title>La Bibliothèque — Your stories, your universe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-page="home">
+        <span class="brand-mark">✦</span><span>LA <b>BIBLIOTHÈQUE</b><small>YOUR STORIES, YOUR UNIVERSE</small></span>
+      </a>
+      <div class="side-label">ESPACE PERSONNEL</div>
+      <nav>
+        <button class="nav-link active" data-page="home"><span>⌂</span> Accueil</button>
+        <button class="nav-link" data-page="library"><span>▤</span> Bibliothèque <i id="nav-count">0</i></button>
+        <button class="nav-link" data-page="import"><span>＋</span> Importer une histoire</button>
+        <button class="nav-link" data-page="generate"><span>✧</span> Génère <em>BIENTÔT</em></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="storage-card"><span class="storage-icon">◈</span><div><b>Bibliothèque privée</b><small>Enregistrée sur cet appareil</small></div><span class="status-dot"></span></div>
+        <div class="sidebar-foot">VERSION 1.0 <span>•</span> LOCAL MODE</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Ouvrir le menu">☰</button>
+        <div class="breadcrumb">ESPACE CRÉATIF <span>/</span> <b id="crumb">ACCUEIL</b></div>
+        <div class="top-actions"><span class="local-pill"><i></i> SAUVEGARDE LOCALE</span><div class="avatar">L</div></div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="pulse"></span> TON ESPACE DE CRÉATION</div>
+            <h1>Chaque histoire<br>mérite <span>un univers.</span></h1>
+            <p>Retrouve tes récits, plonge dans leur lecture et donne-leur une suite. Ton imagination n'a pas de limite.</p>
+            <div class="hero-buttons"><button class="btn btn-primary" data-page="import">＋ Importer une histoire</button><button class="btn btn-ghost" data-page="library">Explorer ma bibliothèque <span>→</span></button></div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="book-glow"></div><div class="book-object"><div class="book-spine"></div><div class="book-cover"><div class="cover-symbol">✧</div><div class="cover-lines"></div><small>VOL. ∞</small></div></div>
+            <div class="float-tag tag-top">✦ IMAGINATION</div><div class="float-tag tag-bottom">∞ POSSIBILITÉS</div>
+          </div>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow">TON UNIVERS</div><h2>Reprendre l'exploration</h2></div><button class="text-button" data-page="library">Voir tout <span>→</span></button></div>
+        <div class="stats-row">
+          <div class="stat-card"><span class="stat-icon cyan">▤</span><div><strong id="stat-stories">0</strong><small>Histoires sauvegardées</small></div></div>
+          <div class="stat-card"><span class="stat-icon purple">☷</span><div><strong id="stat-chapters">0</strong><small>Chapitres au total</small></div></div>
+          <div class="stat-card"><span class="stat-icon pink">✧</span><div><strong id="stat-words">0</strong><small>Mots dans tes récits</small></div></div>
+        </div>
+        <div class="story-grid" id="recent-grid"></div>
+        <div class="empty-state" id="home-empty"><div class="empty-orb">✧</div><h3>Ton univers commence ici</h3><p>Importe ta première histoire pour la retrouver dans cet espace.</p><button class="btn btn-primary" data-page="import">Importer mon premier récit</button></div>
+      </section>
+
+      <section class="page" id="page-library">
+        <div class="page-intro"><div class="eyebrow">TOUS TES RÉCITS</div><h1>Ta <span>bibliothèque.</span></h1><p>Toutes tes histoires réunies au même endroit.</p></div>
+        <div class="library-tools"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Rechercher une histoire..."><kbd>⌘ K</kbd></label><select id="sort-select" aria-label="Trier les histoires"><option value="recent">Plus récentes</option><option value="az">Nom A → Z</option><option value="old">Plus anciennes</option></select></div>
+        <div class="story-grid library-grid" id="library-grid"></div>
+        <div class="empty-state" id="library-empty"><div class="empty-orb">⌕</div><h3>Aucune histoire trouvée</h3><p>Essaie une autre recherche ou importe un nouveau récit.</p><button class="btn btn-primary" data-page="import">Importer une histoire</button></div>
+      </section>
+
+      <section class="page" id="page-import">
+        <div class="page-intro"><div class="eyebrow">AGRANDIR TON UNIVERS</div><h1>Importer une <span>histoire.</span></h1><p>Ajoute un récit existant pour commencer ou poursuivre sa lecture.</p></div>
+        <div class="import-layout">
+          <div class="import-card">
+            <div class="drop-zone" id="drop-zone"><div class="upload-icon">⇧</div><h3>Dépose ton fichier ici</h3><p>ou sélectionne-le depuis ton appareil</p><label class="btn btn-primary file-button">Choisir un fichier<input type="file" id="file-input" accept=".txt,.md,.text"></label><small>Formats acceptés : TXT, MD • Fichier texte uniquement</small></div>
+            <div class="or-line"><span>OU CRÉER UN NOUVEAU RÉCIT</span></div>
+            <form id="new-story-form" class="new-story-form">
+              <label for="story-title">Titre de l'histoire</label><input id="story-title" required maxlength="90" placeholder="Ex. Les archives de Nébula">
+              <label for="story-description">Description <span>(facultatif)</span></label><textarea id="story-description" rows="3" maxlength="300" placeholder="De quoi parle ton histoire ?"></textarea>
+              <label for="story-content">Premier chapitre / texte</label><textarea id="story-content" rows="7" placeholder="Il était une fois..."></textarea>
+              <button class="btn btn-primary full-btn" type="submit">Créer mon histoire <span>→</span></button>
+            </form>
+          </div>
+          <aside class="import-note"><div class="note-icon">◈</div><h3>Ton espace, tes règles.</h3><p>Les histoires sont conservées dans le stockage local de ton navigateur. Elles ne sont pas envoyées sur un serveur.</p><div class="note-divider"></div><div class="note-feature"><b>01</b><span>Ajoute autant de chapitres que tu veux.</span></div><div class="note-feature"><b>02</b><span>Modifie tes textes à tout moment.</span></div><div class="note-feature"><b>03</b><span>Exporte tes histoires pour en garder une copie.</span></div></aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-generate">
+        <div class="page-intro"><div class="eyebrow">LABORATOIRE CRÉATIF</div><h1>Donne vie à tes <span>idées.</span></h1><p>Un espace dédié à la génération d'histoires assistée par IA.</p></div>
+        <div class="coming-card"><div class="coming-visual"><div class="coming-ring"></div><div class="coming-star">✧</div></div><div class="eyebrow">EN PRÉPARATION</div><h2>L'imagination augmentée.</h2><p>La génération d'histoires arrivera dans une prochaine version, avec une connexion à une API d'intelligence artificielle. Tu pourras imaginer une intrigue, choisir un univers et développer tes chapitres.</p><span class="coming-badge">MODULE BIENTÔT DISPONIBLE</span></div>
+      </section>
+
+      <section class="page" id="page-reader">
+        <div class="reader-top"><button class="back-link" id="back-library">← Retour à la bibliothèque</button><div class="reader-actions"><button class="btn btn-ghost small-btn" id="export-story">↓ Exporter</button><button class="btn btn-ghost small-btn" id="edit-story">Modifier</button></div></div>
+        <div class="reader-header"><div class="eyebrow">ESPACE DE LECTURE</div><h1 id="reader-title"></h1><p id="reader-description"></p><div class="reader-meta" id="reader-meta"></div></div>
+        <div class="reader-layout"><aside class="chapter-sidebar"><div class="chapter-sidebar-title">SOMMAIRE <button id="add-chapter-top" title="Ajouter un chapitre">＋</button></div><div id="chapter-list"></div></aside><article class="chapter-content"><div class="chapter-kicker" id="chapter-kicker"></div><h2 id="chapter-title"></h2><div class="chapter-body" id="chapter-body"></div><div class="chapter-bottom"><button class="btn btn-ghost" id="prev-chapter">← Précédent</button><button class="btn btn-primary" id="next-chapter">Suivant →</button></div></article></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="chapter-modal"><div class="modal"><button class="modal-close" data-close="chapter-modal">×</button><div class="eyebrow">ÉCRITURE</div><h2 id="chapter-modal-title">Ajouter un chapitre</h2><form id="chapter-form"><label for="chapter-name">Titre du chapitre</label><input id="chapter-name" required maxlength="100" placeholder="Ex. Chapitre 1 — Le commencement"><label for="chapter-text">Ton texte</label><textarea id="chapter-text" rows="12" placeholder="Écris la suite de ton histoire..."></textarea><div class="modal-actions"><button type="button" class="btn btn-ghost" data-close="chapter-modal">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer le chapitre</button></div></form></div></div>
+  <div class="modal-backdrop" id="edit-modal"><div class="modal"><button class="modal-close" data-close="edit-modal">×</button><div class="eyebrow">PARAMÈTRES DU RÉCIT</div><h2>Modifier l'histoire</h2><form id="edit-form"><label for="edit-title-input">Titre</label><input id="edit-title-input" required maxlength="90"><label for="edit-desc-input">Description</label><textarea id="edit-desc-input" rows="3" maxlength="300"></textarea><div class="modal-actions"><button type="button" class="btn btn-danger" id="delete-story">Supprimer l'histoire</button><button type="submit" class="btn btn-primary">Enregistrer</button></div></form></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
