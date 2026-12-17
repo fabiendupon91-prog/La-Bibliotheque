@@ -1,9 +1,17 @@
 const STORAGE_KEY = "laBibliotheque.stories.v1";
+const supabaseReady = Boolean(window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY && !window.SUPABASE_URL.includes("YOUR_PROJECT") && !window.SUPABASE_ANON_KEY.includes("YOUR_SUPABASE"));
+const db = supabaseReady ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY) : null;
+let authUser = null, isSigningUp = false, isPasswordRecovery = false, cloudSyncQueue = Promise.resolve();
 let stories = loadStories(), currentStoryId = null, currentChapterIndex = 0, editingChapterId = null;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 function loadStories(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}}
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(stories));renderAll()}
+function localKey(){return authUser?`${STORAGE_KEY}.${authUser.id}`:STORAGE_KEY}
+function save(){localStorage.setItem(localKey(),JSON.stringify(stories));renderAll();if(authUser&&db)queueCloudSave()}
+function queueCloudSave(){cloudSyncQueue=cloudSyncQueue.then(syncAllStories).catch(err=>{console.error(err);setSyncStatus("Erreur de synchronisation",true)});return cloudSyncQueue}
+async function syncAllStories(){if(!authUser||!db)return;setSyncStatus("Synchronisation…");if(!stories.length){setSyncStatus("Synchronisé");return}const rows=stories.map(story=>({user_id:authUser.id,story_id:String(story.id),data:story,updated_at:new Date().toISOString()}));const {error}=await db.from("stories").upsert(rows,{onConflict:"user_id,story_id"});if(error)throw error;setSyncStatus("Synchronisé")}
+async function deleteCloudStory(id){if(!authUser||!db)return;const {error}=await db.from("stories").delete().eq("user_id",authUser.id).eq("story_id",String(id));if(error)throw error}
+function setSyncStatus(label,isError=false){const el=$("#sync-status");if(!el)return;el.innerHTML=`<i></i> ${escapeHTML(label)}`;el.classList.toggle("sync-error",isError)}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function escapeHTML(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function words(s){return (s.trim().match(/\S+/g)||[]).length}
@@ -50,9 +58,66 @@ $("#chapter-form").addEventListener("submit",e=>{e.preventDefault();const s=curr
 $("#edit-story").addEventListener("click",()=>{const s=currentStory();if(!s)return;$("#edit-title-input").value=s.title;$("#edit-desc-input").value=s.description||"";editStoryCover=s.cover||null;previewCover("#edit-cover-preview",editStoryCover);$("#edit-cover-input").value="";showModal("edit-modal")});
 $("#edit-form").addEventListener("submit",e=>{e.preventDefault();const s=currentStory();if(!s)return;s.title=$("#edit-title-input").value.trim();s.description=$("#edit-desc-input").value.trim();s.cover=editStoryCover;s.updatedAt=Date.now();save();renderReader();hideModal("edit-modal");toast("Histoire mise à jour.")});
 $("#remove-cover").addEventListener("click",()=>{editStoryCover=null;previewCover("#edit-cover-preview",null);$("#edit-cover-input").value=""});
-$("#delete-story").addEventListener("click",()=>{const s=currentStory();if(!s||!confirm(`Supprimer « ${s.title} » et tous ses chapitres ? Cette action est irréversible.`))return;stories=stories.filter(x=>x.id!==s.id);currentStoryId=null;save();hideModal("edit-modal");go("library");toast("Histoire supprimée.")});
+$("#delete-story").addEventListener("click",()=>{const s=currentStory();if(!s||!confirm(`Supprimer « ${s.title} » et tous ses chapitres ? Cette action est irréversible.`))return;stories=stories.filter(x=>x.id!==s.id);currentStoryId=null;save();if(authUser)deleteCloudStory(s.id).catch(err=>{console.error(err);toast("Erreur lors de la suppression en ligne.")});hideModal("edit-modal");go("library");toast("Histoire supprimée.")});
 function downloadStory(){const s=currentStory();if(!s)return;const text=[s.title,s.description||"",...s.chapters.flatMap((c,i)=>[`\n${c.title||"Chapitre "+(i+1)}`,c.content])].join("\n\n");const blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=s.title.replace(/[^a-z0-9-_ ]/gi,"").trim().replace(/\s+/g,"_")+".txt";a.click();URL.revokeObjectURL(url);toast("Export prêt.")}
 $("#export-story").addEventListener("click",downloadStory);
 $("#add-chapter-top").title="Ajouter un chapitre";
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();go("library");$("#search-input").focus()}if(e.key==="Escape")$$(".modal-backdrop.open").forEach(m=>hideModal(m.id))});
-renderAll();
+initApp();
+
+
+// --- Authentification et synchronisation Supabase ---
+function showAuthMode(signup=false){isSigningUp=signup;isPasswordRecovery=false;$("#auth-heading").textContent=signup?"Créer un compte":"Se connecter";$("#auth-intro").textContent=signup?"Crée ton espace personnel pour conserver tes histoires en ligne.":"Connecte-toi pour retrouver tes histoires sur tous tes appareils.";$("#signup-name-wrap").hidden=!signup;$("#reset-password-wrap").hidden=true;$("#auth-password").hidden=false;$("#auth-password").required=true;$("#auth-email").required=true;$("label[for='auth-password']").hidden=false;$("#auth-submit").textContent=signup?"Créer mon compte":"Se connecter";$("#auth-switch").textContent=signup?"J'ai déjà un compte":"Créer un compte";$("#forgot-password").hidden=signup;$("#auth-message").textContent="";$("#auth-panel").hidden=false;$("#account-panel").hidden=true}
+function showAccountPanel(){if(!authUser){showAuthMode(false);showModal("account-modal");return}$("#auth-panel").hidden=true;$("#account-panel").hidden=false;$("#account-email").textContent=authUser.email||"Compte utilisateur";$("#account-message").textContent="";showModal("account-modal")}
+function updateAccountButton(){const b=$("#account-button");if(authUser){b.textContent="Mon compte";setSyncStatus("Compte synchronisé")}else{b.textContent="Se connecter";setSyncStatus(supabaseReady?"Mode invité":"Configuration Supabase requise")}}
+async function loadStoriesForUser(user){
+  const {data,error}=await db.from("stories").select("story_id,data").eq("user_id",user.id).order("updated_at",{ascending:false});
+  if(error)throw error;
+  const userLocal=localStorage.getItem(`${STORAGE_KEY}.${user.id}`);
+  if(data&&data.length){stories=data.map(row=>row.data);localStorage.setItem(`${STORAGE_KEY}.${user.id}`,JSON.stringify(stories));renderAll();setSyncStatus("Bibliothèque synchronisée");return}
+  if(userLocal){try{stories=JSON.parse(userLocal)||[]}catch{stories=[]}}
+  else {
+    const legacy=loadStories();
+    if(legacy.length&&confirm(`Une bibliothèque locale contenant ${legacy.length} histoire(s) a été trouvée sur cet appareil. Veux-tu l'importer dans ce compte Supabase ?`))stories=legacy;
+    else stories=[];
+  }
+  localStorage.setItem(`${STORAGE_KEY}.${user.id}`,JSON.stringify(stories));
+  if(stories.length)await syncAllStories();else setSyncStatus("Compte prêt");
+  renderAll();
+}
+async function onSignedIn(user){authUser=user;updateAccountButton();try{await loadStoriesForUser(user);hideModal("account-modal");toast("Connexion réussie.")}catch(err){console.error(err);toast("Impossible de charger la bibliothèque : "+(err.message||"erreur"));setSyncStatus("Erreur de chargement",true)}}
+async function initApp(){
+  renderAll();updateAccountButton();
+  $("#account-button").addEventListener("click",showAccountPanel);
+  $("#auth-switch").addEventListener("click",()=>showAuthMode(!isSigningUp));
+  if(!supabaseReady){$("#auth-submit").disabled=true;$("#auth-message").textContent="Pour activer les comptes, configure d'abord supabase-config.js et exécute le fichier SQL fourni.";return}
+  db.auth.onAuthStateChange((event,session)=>{
+    if(event==="PASSWORD_RECOVERY"){
+      isPasswordRecovery=true;showAuthMode(false);isPasswordRecovery=true;$("#auth-heading").textContent="Nouveau mot de passe";$("#auth-intro").textContent="Choisis un nouveau mot de passe pour ton compte.";$("#reset-password-wrap").hidden=false;$("#auth-password").hidden=true;$("#auth-password").required=false;$("#auth-email").required=false;$("label[for='auth-password']").hidden=true;$("#auth-submit").textContent="Enregistrer le mot de passe";showModal("account-modal");return;
+    }
+    if(event==="SIGNED_IN"&&session?.user){queueMicrotask(()=>onSignedIn(session.user))}
+    if(event==="SIGNED_OUT"){
+      authUser=null;stories=loadStories();currentStoryId=null;renderAll();updateAccountButton();
+    }
+  });
+  const {data:{session}}=await db.auth.getSession();
+  if(session?.user){await onSignedIn(session.user)}
+  $("#auth-form").addEventListener("submit",async e=>{
+    e.preventDefault();const email=$("#auth-email").value.trim(),password=$("#auth-password").value;
+    const submit=$("#auth-submit");submit.disabled=true;$("#auth-message").textContent="Patiente un instant…";
+    try{
+      if(isPasswordRecovery){const next=$("#new-password").value;if(next.length<8)throw new Error("Le nouveau mot de passe doit contenir au moins 8 caractères.");const {error}=await db.auth.updateUser({password:next});if(error)throw error;isPasswordRecovery=false;$("#auth-message").textContent="Mot de passe modifié. Tu peux maintenant utiliser ton compte.";$("#reset-password-wrap").hidden=true;$("#auth-password").hidden=false;$("#auth-password").required=true;$("#auth-email").required=true;$("label[for='auth-password']").hidden=false;$("#auth-submit").textContent="Se connecter";return}
+      if(isSigningUp){const displayName=$("#auth-display-name").value.trim();const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:displayName},emailRedirectTo:window.location.href}});if(error)throw error;if(data.session){$("#auth-message").textContent="Compte créé ! Chargement de ta bibliothèque…"}else{$("#auth-message").textContent="Compte créé ! Consulte ta boîte mail pour confirmer ton adresse avant de te connecter."}}
+      else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error}
+    }catch(err){$("#auth-message").textContent=err.message||"Une erreur est survenue."}finally{submit.disabled=false}
+  });
+  $("#forgot-password").addEventListener("click",async()=>{const email=$("#auth-email").value.trim();if(!email){$("#auth-message").textContent="Saisis ton adresse e-mail avant de demander un lien.";return}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});$("#auth-message").textContent=error?error.message:"Un lien de réinitialisation vient d'être envoyé si cette adresse correspond à un compte."});
+  $("#signout-button").addEventListener("click",async()=>{await queueCloudSave();const {error}=await db.auth.signOut();if(error)toast(error.message);else{hideModal("account-modal");toast("Déconnexion effectuée.")}});
+  $("#delete-account-button").addEventListener("click",async()=>{
+    if(!authUser)return;const confirmation=prompt("Pour confirmer la suppression définitive, écris SUPPRIMER :");if(confirmation!=="SUPPRIMER")return;
+    const button=$("#delete-account-button");button.disabled=true;$("#account-message").textContent="Suppression du compte et de ses données…";
+    try{const {data,error}=await db.functions.invoke("delete-account");if(error)throw error;localStorage.removeItem(`${STORAGE_KEY}.${authUser.id}`);await db.auth.signOut();hideModal("account-modal");toast("Ton compte et ses données ont été supprimés.")}
+    catch(err){console.error(err);$("#account-message").textContent="La suppression n'a pas abouti. Vérifie que la fonction serveur delete-account est bien déployée. "+(err.message||"")}
+    finally{button.disabled=false}
+  });
+}

@@ -25,8 +25,8 @@
         <button class="nav-link" data-page="generate"><span>✧</span> Génère <em>BIENTÔT</em></button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="storage-card"><span class="storage-icon">◈</span><div><b>Bibliothèque privée</b><small>Enregistrée sur cet appareil</small></div><span class="status-dot"></span></div>
-        <div class="sidebar-foot">VERSION 1.1 <span>•</span> LOCAL MODE</div>
+        <div class="storage-card"><span class="storage-icon">◈</span><div><b>Bibliothèque privée</b><small>Privée et synchronisée selon ta connexion</small></div><span class="status-dot"></span></div>
+        <div class="sidebar-foot">VERSION 1.0 <span>•</span> LOCAL MODE</div>
       </div>
     </aside>
 
@@ -34,7 +34,7 @@
       <header class="topbar">
         <button class="mobile-menu" id="mobile-menu" aria-label="Ouvrir le menu">☰</button>
         <div class="breadcrumb">ESPACE CRÉATIF <span>/</span> <b id="crumb">ACCUEIL</b></div>
-        <div class="top-actions"><span class="local-pill"><i></i> SAUVEGARDE LOCALE</span><div class="avatar">L</div></div>
+        <div class="top-actions"><span class="local-pill" id="sync-status"><i></i> MODE INVITÉ</span><button class="btn btn-ghost small-btn" id="account-button">Se connecter</button></div>
       </header>
 
       <section class="page active" id="page-home">
@@ -84,7 +84,7 @@
               <button class="btn btn-primary full-btn" type="submit">Créer mon histoire <span>→</span></button>
             </form>
           </div>
-          <aside class="import-note"><div class="note-icon">◈</div><h3>Ton espace, tes règles.</h3><p>Les histoires sont conservées dans le stockage local de ton navigateur. Elles ne sont pas envoyées sur un serveur.</p><div class="note-divider"></div><div class="note-feature"><b>01</b><span>Ajoute autant de chapitres que tu veux.</span></div><div class="note-feature"><b>02</b><span>Modifie tes textes à tout moment.</span></div><div class="note-feature"><b>03</b><span>Exporte tes histoires pour en garder une copie.</span></div></aside>
+          <aside class="import-note"><div class="note-icon">◈</div><h3>Ton espace, tes règles.</h3><p>Avec un compte, tes histoires sont synchronisées en ligne. Tu peux aussi utiliser le mode invité sur cet appareil.</p><div class="note-divider"></div><div class="note-feature"><b>01</b><span>Ajoute autant de chapitres que tu veux.</span></div><div class="note-feature"><b>02</b><span>Modifie tes textes à tout moment.</span></div><div class="note-feature"><b>03</b><span>Exporte tes histoires pour en garder une copie.</span></div></aside>
         </div>
       </section>
 
@@ -103,9 +103,36 @@
 
   <div class="modal-backdrop" id="chapter-modal"><div class="modal"><button class="modal-close" data-close="chapter-modal">×</button><div class="eyebrow">ÉCRITURE</div><h2 id="chapter-modal-title">Ajouter un chapitre</h2><form id="chapter-form"><label for="chapter-name">Titre du chapitre</label><input id="chapter-name" required maxlength="100" placeholder="Ex. Chapitre 1 — Le commencement"><label for="chapter-text">Ton texte</label><textarea id="chapter-text" rows="12" placeholder="Écris la suite de ton histoire..."></textarea><div class="modal-actions"><button type="button" class="btn btn-ghost" data-close="chapter-modal">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer le chapitre</button></div></form></div></div>
   <div class="modal-backdrop" id="edit-modal"><div class="modal"><button class="modal-close" data-close="edit-modal">×</button><div class="eyebrow">PARAMÈTRES DU RÉCIT</div><h2>Modifier l'histoire</h2><form id="edit-form"><label for="edit-title-input">Titre</label><input id="edit-title-input" required maxlength="90"><label for="edit-desc-input">Description</label><textarea id="edit-desc-input" rows="3" maxlength="300"></textarea><label for="edit-cover-input">Couverture personnalisée</label><input id="edit-cover-input" class="cover-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div id="edit-cover-preview" class="cover-preview" hidden></div><button type="button" class="btn btn-ghost small-btn" id="remove-cover">Retirer la couverture</button><div class="modal-actions"><button type="button" class="btn btn-danger" id="delete-story">Supprimer l'histoire</button><button type="submit" class="btn btn-primary">Enregistrer</button></div></form></div></div>
+  <div class="modal-backdrop" id="account-modal"><div class="modal account-modal">
+    <button class="modal-close" data-close="account-modal" aria-label="Fermer">×</button>
+    <div class="eyebrow">TON ESPACE PERSONNEL</div>
+    <section id="auth-panel">
+      <h2 id="auth-heading">Se connecter</h2>
+      <p class="account-intro" id="auth-intro">Connecte-toi pour retrouver tes histoires sur tous tes appareils.</p>
+      <form id="auth-form">
+        <div id="signup-name-wrap" hidden><label for="auth-display-name">Nom d'utilisateur</label><input id="auth-display-name" maxlength="50" autocomplete="nickname" placeholder="Ton pseudonyme"></div>
+        <label for="auth-email">Adresse e-mail</label><input id="auth-email" type="email" required autocomplete="email" placeholder="toi@exemple.fr">
+        <label for="auth-password">Mot de passe</label><input id="auth-password" type="password" required minlength="8" autocomplete="current-password" placeholder="8 caractères minimum">
+        <div id="reset-password-wrap" hidden><label for="new-password">Nouveau mot de passe</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" placeholder="Nouveau mot de passe"></div>
+        <button class="btn btn-primary full-btn" id="auth-submit" type="submit">Se connecter</button>
+      </form>
+      <button class="text-button account-switch" id="auth-switch" type="button">Créer un compte</button>
+      <button class="text-button account-switch" id="forgot-password" type="button">Mot de passe oublié ?</button>
+      <p class="account-message" id="auth-message" role="status"></p>
+    </section>
+    <section id="account-panel" hidden>
+      <h2>Mon compte</h2><p class="account-intro">Connecté en tant que <strong id="account-email"></strong></p>
+      <p class="account-security">Tes histoires sont privées et synchronisées avec ton compte.</p>
+      <button class="btn btn-ghost full-btn" id="signout-button" type="button">Se déconnecter</button>
+      <div class="account-danger"><h3>Zone de danger</h3><p>La suppression du compte efface définitivement tes histoires et tes données associées.</p><button class="btn btn-danger full-btn" id="delete-account-button" type="button">Supprimer mon compte</button></div>
+      <p class="account-message" id="account-message" role="status"></p>
+    </section>
+  </div></div>
   <div class="toast" id="toast"></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
